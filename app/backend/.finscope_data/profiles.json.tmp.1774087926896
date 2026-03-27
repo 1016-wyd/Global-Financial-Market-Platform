@@ -1,0 +1,146 @@
+{
+  "profiles": {
+    "test123": {
+      "items": [
+        {
+          "name": "BTC",
+          "category": "加密货币",
+          "price": 1,
+          "sourceName": "Binance"
+        }
+      ],
+      "updatedAt": 1773912212021
+    },
+    "test_profile": {
+      "items": [
+        {
+          "id": "btc",
+          "name": "BTC",
+          "category": "加密货币",
+          "provider": "binance",
+          "symbol": "BTCUSDT",
+          "price": 1,
+          "change": 2
+        }
+      ],
+      "updatedAt": 1774045045087
+    },
+    "e6c7899f-dc26-4abe-b9ee-c5304977adf2": {
+      "items": [
+        {
+          "id": "gold",
+          "name": "黄金",
+          "category": "贵金属",
+          "provider": "stooq",
+          "symbol": "xauusd",
+          "price": 4493.95,
+          "change": -3.08,
+          "volume": 0,
+          "high24h": 4735.66,
+          "low24h": 4478.84,
+          "sourceName": "Stooq",
+          "sourceUrl": "https://stooq.com"
+        },
+        {
+          "id": "silver",
+          "name": "白银",
+          "category": "贵金属",
+          "provider": "stooq",
+          "symbol": "xagusd",
+          "price": 67.915,
+          "change": -5.95,
+          "volume": 0,
+          "high24h": 74.55,
+          "low24h": 67.699,
+          "sourceName": "Stooq",
+          "sourceUrl": "https://stooq.com"
+        },
+        {
+          "id": "palladium",
+          "name": "钯金",
+          "category": "贵金属",
+          "provider": "stooq",
+          "symbol": "xpdusd",
+          "price": 1411.37,
+          "change": -2.36,
+          "volume": 0,
+          "high24h": 1499.81,
+          "low24h": 1399.22,
+          "sourceName": "Stooq",
+          "sourceUrl": "https://stooq.com"
+        },
+        {
+          "id": "china_gold",
+          "name": "中国黄金",
+          "category": "贵金属",
+          "provider": "stooq",
+          "symbol": "600489.cn",
+          "price": 26.08,
+          "change": -2.32,
+          "volume": 87791825,
+          "high24h": 27.39,
+          "low24h": 26.08,
+          "sourceName": "Stooq",
+          "sourceUrl": "https://stooq.com"
+        },
+        {
+          "id": "sse",
+          "name": "上证综指",
+          "category": "指数",
+          "provider": "stooq",
+          "symbol": "^shc",
+          "price": 3957.0527,
+          "change": -1.19,
+          "volume": 66679838700,
+          "high24h": 4022.7033,
+          "low24h": 3955.7113,
+          "sourceName": "Stooq",
+          "sourceUrl": "https://stooq.com"
+        },
+        {
+          "id": "dax",
+          "name": "德国DAX",
+          "category": "指数",
+          "provider": "stooq",
+          "symbol": "^dax",
+          "price": 22380.19,
+          "change": -3.05,
+          "volume": 62767796,
+          "high24h": 23176.17,
+          "low24h": 22369.47,
+          "sourceName": "Stooq",
+          "sourceUrl": "https://stooq.com"
+        },
+        {
+          "id": "eurusd",
+          "name": "欧元美元",
+          "category": "外汇",
+          "provider": "stooq",
+          "symbol": "eurusd",
+          "price": 1.15716,
+          "change": -0.06,
+          "volume": 0,
+          "high24h": 1.15819,
+          "low24h": 1.15249,
+          "sourceName": "Stooq",
+          "sourceUrl": "https://stooq.com"
+        },
+        {
+          "id": "gld",
+          "name": "GLD黄金ETF",
+          "category": "基金/ETF",
+          "provider": "stooq",
+          "symbol": "gld.us",
+          "price": 413.38,
+          "change": -3.44,
+          "volume": 27204938,
+          "high24h": 428.59,
+          "low24h": 411.23,
+          "sourceName": "Stooq",
+          "sourceUrl": "https://stooq.com"
+        }
+      ],
+      "updatedAt": 1774087926895
+    }
+  }
+}

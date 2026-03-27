@@ -1,0 +1,15 @@
+{
+  "name": "global-fin-market-platform",
+  "private": true,
+  "packageManager": "pnpm@10.10.0",
+  "scripts": {
+    "dev:frontend": "pnpm -C app/frontend dev",
+    "dev:backend": "pnpm -C app/backend dev",
+    "build": "pnpm -C app/frontend build",
+    "smoke": "node scripts/smoke-all.mjs",
+    "smoke:5": "ROUNDS=5 node scripts/smoke-all.mjs",
+    "smoke:core": "MODE=core node scripts/smoke-all.mjs",
+    "smoke:write": "MODE=write node scripts/smoke-all.mjs",
+    "smoke:market": "MODE=market node scripts/smoke-all.mjs"
+  }
+}

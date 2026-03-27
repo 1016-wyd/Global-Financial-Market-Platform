@@ -1,0 +1,11 @@
+{
+  "users": [
+    {
+      "id": "u_1773915835986_7fb6a1ec3a26",
+      "email": "test@example.com",
+      "salt": "498316a3498045e2bb15d9a3a76c3f4e",
+      "hash": "97391949fecbff2ced41cd1556cabecd4b942d92f8b95a6730bd629b1dfca9b3",
+      "createdAt": 1773915835986
+    }
+  ]
+}

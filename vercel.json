@@ -1,0 +1,8 @@
+{
+  "installCommand": "pnpm -C app/frontend install",
+  "buildCommand": "pnpm -C app/frontend build",
+  "outputDirectory": "app/frontend/dist",
+  "rewrites": [
+    { "source": "/(.*)", "destination": "/index.html" }
+  ]
+}

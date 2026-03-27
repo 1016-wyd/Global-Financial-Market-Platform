@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="https://public-frontend-cos.metadl.com/mgx/img/favicon_atoms.ico" type="image/x-icon">
+    <title>全球金融行情监控平台</title>
+    <link rel="stylesheet" href="./style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<!-- Animated background -->
+<div class="bg-grid"></div>
+<div class="bg-glow bg-glow-1"></div>
+<div class="bg-glow bg-glow-2"></div>
+
+<!-- K线弹窗 -->
+<div class="kmodal" id="kmodal">
+    <div class="kbox">
+        <div class="khead">
+            <div id="ktitle">K线图</div>
+            <div class="kclose" onclick="closeK()">
+                <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M1 1L13 13M1 13L13 1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            </div>
+        </div>
+        <div class="kcontainer" id="kcontainer"></div>
+    </div>
+</div>
+
+<div class="app">
+    <!-- Header -->
+    <header class="header">
+        <div class="header-inner">
+            <div class="logo">
+                <div class="logo-icon">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+                        <path d="M3 17L9 11L13 15L21 7" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M17 7H21V11" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+                <div class="logo-text-group">
+                    <span class="logo-text">FinScope</span>
+                    <span class="logo-sub">全球金融行情监控平台</span>
+                </div>
+            </div>
+            <div class="header-right">
+                <div class="header-status">
+                    <div class="live-dot"></div>
+                    <span class="live-text">LIVE</span>
+                </div>
+                <div class="header-divider"></div>
+                <span class="header-time" id="headerTime"></span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Ticker Bar -->
+    <div class="ticker-bar">
+        <div class="ticker-track" id="tickerTrack"></div>
+    </div>
+
+    <!-- Tab Navigation -->
+    <nav class="tab-nav">
+        <div class="tab-scroll">
+            <button class="tab active" data-tab="market">
+                <span class="tab-icon">📊</span>
+                <span class="tab-label">实时行情</span>
+            </button>
+            <button class="tab" data-tab="abnormal">
+                <span class="tab-icon">🚨</span>
+                <span class="tab-label">异常监控</span>
+            </button>
+            <button class="tab" data-tab="news">
+                <span class="tab-icon">📰</span>
+                <span class="tab-label">新闻预警</span>
+            </button>
+            <button class="tab" data-tab="indicator">
+                <span class="tab-icon">📈</span>
+                <span class="tab-label">技术指标</span>
+            </button>
+            <button class="tab" data-tab="corr">
+                <span class="tab-icon">🧠</span>
+                <span class="tab-label">因果推断</span>
+            </button>
+            <button class="tab" data-tab="sentiment">
+                <span class="tab-icon">🎯</span>
+                <span class="tab-label">市场情绪</span>
+            </button>
+            <button class="tab" data-tab="calendar">
+                <span class="tab-icon">📅</span>
+                <span class="tab-label">数据日历</span>
+            </button>
+            <button class="tab" data-tab="strategy">
+                <span class="tab-icon">⚡</span>
+                <span class="tab-label">策略买入</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main">
+        <!-- ========== 实时行情 ========== -->
+        <section id="market" class="section show">
+            <!-- Summary Stats -->
+            <div class="stats-row" id="statsRow"></div>
+
+            <div class="card glass">
+                <div class="card-header">
+                    <div class="card-title-group">
+                        <h2 class="card-title">全球全品类实时行情</h2>
+                        <p class="card-subtitle">实时追踪加密货币、贵金属、能源、外汇、指数等全品类资产</p>
+                    </div>
+                    <div class="card-actions">
+                        <span class="badge badge-blue">可排序</span>
+                        <span class="badge badge-purple">可编辑</span>
+                    </div>
+                </div>
+                <div class="toolbar">
+                    <div class="search-box">
+                        <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                        <input type="text" class="input" id="search" placeholder="搜索品种..." oninput="renderList()">
+                    </div>
+                    <div class="select-wrapper">
+                        <select class="select" id="sort" onchange="onSortChange()">
+                            <option value="custom">自定义排序</option>
+                            <option value="change-desc">涨幅从高到低</option>
+                            <option value="change-asc">跌幅从低到高</option>
+                            <option value="price-desc">价格从高到低</option>
+                        </select>
+                        <div class="dropdown-menu" id="customSubMenu">
+                            <div class="dropdown-item" onclick="subAdd()">➕ 添加品种</div>
+                            <div class="dropdown-item" onclick="subMoveUp()">⬆️ 上移选中</div>
+                            <div class="dropdown-item" onclick="subMoveDown()">⬇️ 下移选中</div>
+                            <div class="dropdown-item" onclick="subMoveTop()">📌 置顶选中</div>
+                            <div class="dropdown-item" onclick="subDelete()">✖️ 删除选中</div>
+                        </div>
+                    </div>
+                    <input type="text" class="input input-sm" id="addName" placeholder="自定义品种名">
+                    <button class="btn btn-primary" onclick="addCustom()">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                        添加
+                    </button>
+                </div>
+                <div class="grid grid-market" id="market-list"></div>
+            </div>
+            <div class="card glass card-ai-wrap" id="aiAnalysis"></div>
+        </section>
+
+        <!-- ========== 异常监控 ========== -->
+        <section id="abnormal" class="section">
+            <div class="section-hero section-hero-red">
+                <div class="section-hero-icon">🚨</div>
+                <div>
+                    <h2 class="section-hero-title">全品类交易异常实时监控</h2>
+                    <p class="section-hero-desc">监控范围：加密货币、美股、黄金、原油、外汇、指数、大宗商品</p>
+                </div>
+            </div>
+            <div class="card glass">
+                <div id="abnormalList"></div>
+            </div>
+        </section>
+
+        <!-- ========== 新闻预警 ========== -->
+        <section id="news" class="section">
+            <div class="card glass">
+                <div class="card-header">
+                    <div class="card-title-group">
+                        <h2 class="card-title">新闻强烈买入信号推荐</h2>
+                    </div>
+                </div>
+                <div class="signal-box" id="newsSignalBox">
+                    <div class="signal-glow"></div>
+                    <div class="signal-badge">BUY</div>
+                    <div class="signal-text" id="newsSignalText">加载中...</div>
+                </div>
+            </div>
+
+            <div class="card glass">
+                <div class="card-header">
+                    <div class="card-title-group">
+                        <h2 class="card-title">今日热点新闻</h2>
+                        <p class="card-subtitle">全品类筛选 + 智能排序</p>
+                    </div>
+                </div>
+                <div class="toolbar">
+                    <select class="select" id="newsCategory" multiple size="1" style="min-width:200px">
+                        <option value="BTC">BTC</option>
+                        <option value="ETH">ETH</option>
+                        <option value="SOL">SOL</option>
+                        <option value="DOGE">DOGE</option>
+                        <option value="黄金">黄金</option>
+                        <option value="白银">白银</option>
+                        <option value="美原油">美原油</option>
+                        <option value="纳斯达克">纳斯达克</option>
+                        <option value="标普500">标普500</option>
+                        <option value="美元指数">美元指数</option>
+                        <option value="欧元美元">欧元美元</option>
+                        <option value="铜">铜</option>
+                    </select>
+                    <select class="select" id="newsSort">
+                        <option value="weight">按重要程度</option>
+                        <option value="time">按发布时间</option>
+                        <option value="hot">按热度</option>
+                    </select>
+                    <button class="btn btn-primary" onclick="refreshNews()">筛选刷新</button>
+                </div>
+                <div class="hot-news-list" id="hotNewsRank"></div>
+            </div>
+
+            <div class="card glass">
+                <div class="card-header">
+                    <div class="card-title-group">
+                        <h2 class="card-title">最新财经新闻</h2>
+                    </div>
+                </div>
+                <div id="newsList"></div>
+            </div>
+        </section>
+
+        <!-- ========== 技术指标 ========== -->
+        <section id="indicator" class="section">
+            <div class="card glass">
+                <div class="card-header">
+                    <div class="card-title-group">
+                        <h2 class="card-title">🏆 综合技术指标最强买入推荐</h2>
+                    </div>
+                </div>
+                <div class="ai-result-box">
+                    <div class="ai-result-icon">🤖</div>
+                    <div class="ai-text" id="indiBestResult"></div>
+                </div>
+            </div>
+
+            <div class="card glass">
+                <div class="card-header">
+                    <div class="card-title-group">
+                        <h2 class="card-title">单一品种技术指标分析</h2>
+                        <p class="card-subtitle">选择品种查看详细技术面分析</p>
+                    </div>
+                </div>
+                <div class="toolbar">
+                    <select class="select" id="indiSymbol" onchange="loadIndicator()">
+                        <option value="BTC">BTC 比特币</option>
+                        <option value="ETH">ETH 以太坊</option>
+                        <option value="SOL">SOL</option>
+                        <option value="DOGE">DOGE</option>
+                        <option value="黄金">黄金</option>
+                        <option value="白银">白银</option>
+                        <option value="美原油">美原油</option>
+                        <option value="纳斯达克">纳斯达克</option>
+                        <option value="标普500">标普500</option>
+                        <option value="美元指数">美元指数</option>
+                        <option value="欧元美元">欧元美元</option>
+                        <option value="铜">铜</option>
+                    </select>
+                </div>
+
+                <div class="k-line-box" id="kLineLarge">
+                    <div class="k-placeholder">
+                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.3"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                        <span>K线 + 多指标叠加图</span>
+                    </div>
+                </div>
+
+                <div class="grid grid-indicator" id="indicatorList"></div>
+            </div>
+        </section>
+
+        <!-- ========== 因果推断 ========== -->
+        <section id="corr" class="section">
+            <div class="card glass">
+                <div class="card-header">
+                    <div class="card-title-group">
+                        <h2 class="card-title">因果逻辑最强买入推荐</h2>
+                    </div>
+                </div>
+                <div class="ai-result-box">
+                    <div class="ai-result-icon">🧠</div>
+                    <div class="ai-text" id="corrBestResult">当前最强因果买入信号：美联储降息 → 黄金 / BTC 上涨</div>
+                </div>
+            </div>
+
+            <div class="card glass">
+                <div class="card-header">
+                    <div class="card-title-group">
+                        <h2 class="card-title">自定义因果逻辑编辑器</h2>
+                        <p class="card-subtitle">因（事件/指标）→ 逻辑（导致/推动）→ 果（价格/趋势）</p>
+                    </div>
+                    <span class="badge badge-purple">AI 计算</span>
+                </div>
+                <div class="causal-editor">
+                    <div class="causal-form">
+                        <input class="input" id="cause" placeholder="因（例：美联储降息 / MACD金叉）">
+                        <span class="causal-arrow">→</span>
+                        <input class="input" id="logic" placeholder="逻辑（例：导致/推动）">
+                        <span class="causal-arrow">→</span>
+                        <input class="input" id="effect" placeholder="果（例：金价上涨 / BTC下跌）">
+                        <button class="btn btn-primary" onclick="addCausal()">添加</button>
+                    </div>
+                    <div class="causal-list" id="causalList"></div>
+                </div>
+            </div>
+
+            <div class="card glass">
+                <div class="card-header">
+                    <div class="card-title-group">
+                        <h2 class="card-title">搜索因子 · 寻找结果</h2>
+                    </div>
+                </div>
+                <div class="toolbar">
+                    <div class="search-box" style="flex:1;">
+                        <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                        <input type="text" class="input" id="searchFactor" placeholder="输入因子/原因搜索结果" oninput="searchFactor()">
+                    </div>
+                </div>
+                <div class="grid grid-market" id="factorResult" style="margin-top:12px;"></div>
+            </div>
+
+            <div class="card glass">
+                <div class="card-header">
+                    <div class="card-title-group">
+                        <h2 class="card-title">资产因果相关性推断</h2>
+                    </div>
+                </div>
+                <div id="corrContainer"></div>
+            </div>
+        </section>
+
+        <!-- ========== 市场情绪 ========== -->
+        <section id="sentiment" class="section">
+            <div class="section-hero section-hero-blue">
+                <div class="section-hero-icon">🎯</div>
+                <div>
+                    <h2 class="section-hero-title">全市场情绪监控仪表盘</h2>
+                    <p class="section-hero-desc">综合全网舆论、用户评价、机构观点，实时计算市场恐贪指数</p>
+                </div>
+            </div>
+            <div class="card glass">
+                <div class="sentiment-main-row">
+                    <div class="sentiment-box sentiment-box-hero">
+                        <div class="sentiment-label">全市场总情绪</div>
+                        <div class="gauge-wrapper gauge-lg">
+                            <div class="gauge-bg"></div>
+                            <div class="gauge-needle" id="total_needle"></div>
+                            <div class="gauge-center"></div>
+                        </div>
+                        <div class="gauge-number" id="total_score">--</div>
+                        <div class="gauge-tag" id="total_tag">..</div>
+                        <div class="gauge-tip" id="total_tip"></div>
+                    </div>
+                    <div class="sentiment-side-grid">
+                        <div class="sentiment-box">
+                            <div class="sentiment-label">全网舆论</div>
+                            <div class="gauge-wrapper">
+                                <div class="gauge-bg"></div>
+                                <div class="gauge-needle" id="media_needle"></div>
+                                <div class="gauge-center"></div>
+                            </div>
+                            <div class="gauge-number" id="media_score">--</div>
+                            <div class="gauge-tag" id="media_tag">..</div>
+                            <div class="gauge-tip" id="media_tip">社交平台热度</div>
+                        </div>
+                        <div class="sentiment-box">
+                            <div class="sentiment-label">用户评价</div>
+                            <div class="gauge-wrapper">
+                                <div class="gauge-bg"></div>
+                                <div class="gauge-needle" id="view_needle"></div>
+                                <div class="gauge-center"></div>
+                            </div>
+                            <div class="gauge-number" id="view_score">--</div>
+                            <div class="gauge-tag" id="view_tag">..</div>
+                            <div class="gauge-tip" id="view_tip">市场多空倾向</div>
+                        </div>
+                        <div class="sentiment-box">
+                            <div class="sentiment-label">机构观点</div>
+                            <div class="gauge-wrapper">
+                                <div class="gauge-bg"></div>
+                                <div class="gauge-needle" id="inst_needle"></div>
+                                <div class="gauge-center"></div>
+                            </div>
+                            <div class="gauge-number" id="inst_score">--</div>
+                            <div class="gauge-tag" id="inst_tag">..</div>
+                            <div class="gauge-tip" id="inst_tip">专业分析师建议</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="card glass">
+                <div class="card-header">
+                    <div class="card-title-group">
+                        <h2 class="card-title">分品类情绪指数</h2>
+                    </div>
+                </div>
+                <div class="sentiment-sub-row">
+                    <div class="sentiment-box">
+                        <div class="sentiment-label">黄金 & 贵金属</div>
+                        <div class="gauge-wrapper"><div class="gauge-bg"></div><div class="gauge-needle" id="gold_needle"></div><div class="gauge-center"></div></div>
+                        <div class="gauge-number" id="gold_score">--</div>
+                        <div class="gauge-tag" id="gold_tag">..</div>
+                        <div class="gauge-tip" id="gold_tip"></div>
+                    </div>
+                    <div class="sentiment-box">
+                        <div class="sentiment-label">美股市场</div>
+                        <div class="gauge-wrapper"><div class="gauge-bg"></div><div class="gauge-needle" id="us_needle"></div><div class="gauge-center"></div></div>
+                        <div class="gauge-number" id="us_score">--</div>
+                        <div class="gauge-tag" id="us_tag">..</div>
+                        <div class="gauge-tip" id="us_tip"></div>
+                    </div>
+                    <div class="sentiment-box">
+                        <div class="sentiment-label">加密货币</div>
+                        <div class="gauge-wrapper"><div class="gauge-bg"></div><div class="gauge-needle" id="crypto_needle"></div><div class="gauge-center"></div></div>
+                        <div class="gauge-number" id="crypto_score">--</div>
+                        <div class="gauge-tag" id="crypto_tag">..</div>
+                        <div class="gauge-tip" id="crypto_tip"></div>
+                    </div>
+                    <div class="sentiment-box">
+                        <div class="sentiment-label">美元指数</div>
+                        <div class="gauge-wrapper"><div class="gauge-bg"></div><div class="gauge-needle" id="dxy_needle"></div><div class="gauge-center"></div></div>
+                        <div class="gauge-number" id="dxy_score">--</div>
+                        <div class="gauge-tag" id="dxy_tag">..</div>
+                        <div class="gauge-tip" id="dxy_tip"></div>
+                    </div>
+                    <div class="sentiment-box">
+                        <div class="sentiment-label">原油</div>
+                        <div class="gauge-wrapper"><div class="gauge-bg"></div><div class="gauge-needle" id="oil_needle"></div><div class="gauge-center"></div></div>
+                        <div class="gauge-number" id="oil_score">--</div>
+                        <div class="gauge-tag" id="oil_tag">..</div>
+                        <div class="gauge-tip" id="oil_tip"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========== 数据日历 ========== -->
+        <section id="calendar" class="section">
+            <div class="section-hero section-hero-orange">
+                <div class="section-hero-icon">📅</div>
+                <div>
+                    <h2 class="section-hero-title">OKX 交易所 · 经济/链上事件日历</h2>
+                    <p class="section-hero-desc">追踪重大经济数据发布、链上事件及交易所公告</p>
+                </div>
+            </div>
+            <div class="card glass">
+                <div id="okxEvents"></div>
+            </div>
+        </section>
+
+        <!-- ========== 策略买入 ========== -->
+        <section id="strategy" class="section">
+            <div class="card glass">
+                <div class="card-header">
+                    <div class="card-title-group">
+                        <h2 class="card-title">⚡ 策略买入编辑器</h2>
+                        <p class="card-subtitle">组合因果因子、技术指标、市场情绪，构建智能交易策略</p>
+                    </div>
+                    <span class="badge badge-purple">全交易所</span>
+                </div>
+                <div class="toolbar toolbar-wrap">
+                    <input class="input" id="stratName" placeholder="策略名称（如：美联储降息+MACD金叉买入）" style="flex:2;min-width:240px;">
+                    <select class="select" id="stratExchange">
+                        <option value="okx">OKX 加密货币</option>
+                        <option value="traditional">传统交易所</option>
+                        <option value="forex">货币/外汇</option>
+                        <option value="commodity">大宗商品</option>
+                        <option value="cn">A股/港股</option>
+                    </select>
+                    <select class="select" id="stratCause"><option value="">选择因果因子</option></select>
+                    <select class="select" id="stratIndi"><option value="">选择技术指标</option></select>
+                    <select class="select" id="stratSenti"><option value="">选择市场情绪</option></select>
+                    <button class="btn btn-primary" onclick="addStrategy()">保存策略</button>
+                </div>
+                <div id="strategyList"></div>
+            </div>
+
+            <div class="card glass">
+                <div class="card-header">
+                    <div class="card-title-group">
+                        <h2 class="card-title">📈 策略回测验证</h2>
+                        <p class="card-subtitle">基于历史数据验证策略表现</p>
+                    </div>
+                </div>
+                <div class="toolbar">
+                    <select class="select" id="backtestStrat"><option value="">选择要回测的策略</option></select>
+                    <button class="btn btn-primary" onclick="runBacktest()">执行回测</button>
+                </div>
+                <div id="backtestResult" class="backtest-box" style="display:none;">
+                    <div class="ai-title">回测结果</div>
+                    <div id="btContent"></div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-inner">
+            <span>FinScope © 2025 · 全球金融行情监控平台</span>
+            <span>数据仅供参考，不构成投资建议</span>
+        </div>
+    </footer>
+</div>
+
+<script src="./script.js"></script>
+</body>
+</html>
